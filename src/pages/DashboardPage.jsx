@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import Header from '../components/Header';
+import AxisIcon from '../components/AxisIcon';
 import { calculateOverallScore, calculateAllAxesScores, calculateDetailedIndicators, calculateTrend, getSystemStatus, getTimeSeriesData } from '../utils/calculator';
 import { getAvailablePeriods, getArabicMonth, AXES } from '../utils/storage';
 import { AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
-import { AlertTriangle, CheckCircle, ArrowUp, ArrowDown, Calendar } from 'lucide-react';
+import { AlertTriangle, TrendingUp, TrendingDown, Calendar, Minus } from 'lucide-react';
 
 const CT = ({ active, payload, label }) => {
     if (!active || !payload) return null;
@@ -43,14 +44,14 @@ export default function DashboardPage() {
 
     const qAvg = (ps) => ps.length > 0 ? Math.round(ps.reduce((s, p) => s + calculateOverallScore(p), 0) / ps.length) : null;
     const qData = [
-        { name: 'Q1', score: qAvg(periods.filter(p => ['2025-01', '2025-02', '2025-03'].includes(p))), fill: '#1565C0' },
-        { name: 'Q2', score: qAvg(periods.filter(p => ['2025-04', '2025-05', '2025-06'].includes(p))), fill: '#2E7D32' },
-        { name: 'Q3', score: qAvg(periods.filter(p => ['2025-07', '2025-08', '2025-09'].includes(p))), fill: '#E65100' },
+        { name: 'الربع الأول', score: qAvg(periods.filter(p => ['2025-01', '2025-02', '2025-03'].includes(p))), fill: '#1565C0' },
+        { name: 'الربع الثاني', score: qAvg(periods.filter(p => ['2025-04', '2025-05', '2025-06'].includes(p))), fill: '#2E7D32' },
+        { name: 'الربع الثالث', score: qAvg(periods.filter(p => ['2025-07', '2025-08', '2025-09'].includes(p))), fill: '#E65100' },
     ].filter(d => d.score !== null);
 
     return (
         <>
-            <Header title="اللوحة التنفيذية" subtitle="مؤشر الإنذار المبكر" />
+            <Header title="اللوحة التنفيذية" subtitle="مؤشر الإنذار المبكر للنظام الصحي" />
             <div className="page-content">
                 <div className="kpi-strip">
                     <div className="kpi-mini"><div className="kpi-mini-value" style={{ color: status.color }}>{overall}</div><div className="kpi-mini-label">الدرجة الإجمالية</div></div>
@@ -61,7 +62,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="page-header" style={{ marginBottom: '20px' }}>
-                    <div><h2 className="page-title">مؤشر الإنذار المبكر</h2><p className="page-subtitle">حالة المنظومة الصحية — {getArabicMonth(period)}</p></div>
+                    <div><h2 className="page-title">مؤشر الإنذار المبكر</h2><p className="page-subtitle">نظرة شاملة على حالة المنظومة الصحية — {getArabicMonth(period)}</p></div>
                     <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                         <Calendar size={18} color="var(--text-muted)" />
                         <select className="form-select" value={period} onChange={e => setPeriod(e.target.value)} style={{ width: '200px' }}>{periods.map(p => <option key={p} value={p}>{getArabicMonth(p)}</option>)}</select>
@@ -80,7 +81,10 @@ export default function DashboardPage() {
                                 <span style={{ fontSize: '14px', fontWeight: '600', color: status.color }}>{status.label}</span>
                             </div>
                             <div style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                {trend.direction === 'up' && <ArrowUp size={16} color="var(--success)" />}{trend.direction === 'down' && <ArrowDown size={16} color="var(--danger)" />}{trend.label} {trend.change !== 0 && `(${trend.change > 0 ? '+' : ''}${trend.change})`}
+                                {trend.direction === 'up' && <TrendingUp size={16} color="var(--success)" />}
+                                {trend.direction === 'down' && <TrendingDown size={16} color="var(--danger)" />}
+                                {trend.direction === 'stable' && <Minus size={16} color="var(--text-muted)" />}
+                                {trend.label} {trend.change !== 0 && `(${trend.change > 0 ? '+' : ''}${trend.change})`}
                             </div>
                         </div>
                     </div>
@@ -89,7 +93,7 @@ export default function DashboardPage() {
                         <div className="card-body" style={{ height: '230px' }}>
                             {qData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%"><BarChart data={qData} barSize={50}><CartesianGrid strokeDasharray="3 3" stroke="var(--gray-200)" /><XAxis dataKey="name" tick={{ fontSize: 12 }} /><YAxis domain={[0, 100]} tick={{ fontSize: 11 }} /><Tooltip content={<CT />} /><Bar dataKey="score" name="الدرجة" radius={[6, 6, 0, 0]}>{qData.map((e, i) => <Cell key={i} fill={e.fill} />)}</Bar></BarChart></ResponsiveContainer>
-                            ) : <div style={{ textAlign: 'center', color: 'var(--text-muted)', paddingTop: '60px' }}>لا توجد بيانات</div>}
+                            ) : <div style={{ textAlign: 'center', color: 'var(--text-muted)', paddingTop: '60px' }}>لا توجد بيانات كافية</div>}
                         </div>
                     </div>
                 </div>
@@ -109,11 +113,14 @@ export default function DashboardPage() {
                     {Object.entries(axes).map(([k, a]) => {
                         const s = a.score || 0, c = s >= 80 ? 'var(--success)' : s >= 60 ? 'var(--warning)' : 'var(--danger)';
                         return (
-                            <div key={k} className="card" style={{ overflow: 'hidden' }}>
+                            <div key={k} className="card axis-card" style={{ overflow: 'hidden' }}>
                                 <div style={{ height: '4px', background: a.color }}></div>
                                 <div className="card-body" style={{ padding: '20px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                                        <div><div style={{ fontSize: '24px', marginBottom: '4px' }}>{a.icon}</div><div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-secondary)' }}>{a.name}</div></div>
+                                        <div>
+                                            <div className="axis-icon-wrap" style={{ background: `${a.color}15`, marginBottom: '8px' }}><AxisIcon name={a.icon} size={20} color={a.color} /></div>
+                                            <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-secondary)' }}>{a.name}</div>
+                                        </div>
                                         {sparklines[k]?.length >= 2 && <MiniSparkline data={sparklines[k]} color={a.color} height={28} />}
                                     </div>
                                     <div style={{ fontSize: '32px', fontWeight: '800', color: c, marginBottom: '8px' }}>{a.score ?? '—'}</div>
@@ -140,13 +147,13 @@ export default function DashboardPage() {
                 )}
 
                 <div className="card" style={{ marginBottom: '28px' }}>
-                    <div className="card-header"><span className="card-title">خريطة حرارية ({detailed.length})</span></div>
+                    <div className="card-header"><span className="card-title">خريطة حرارية للمؤشرات ({detailed.length})</span></div>
                     <div className="card-body">
-                        <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                        <div style={{ display: 'flex', gap: '16px', marginBottom: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#2E7D32' }}></span> مستقر</span>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#F57F17' }}></span> مراقبة</span>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#C62828' }}></span> حرج</span>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#9E9E9E' }}></span> فارغ</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#9E9E9E' }}></span> بدون بيانات</span>
                         </div>
                         <div className="heatmap-grid">{detailed.map(i => {
                             const bg = i.score === null ? '#9E9E9E' : i.score >= 80 ? '#2E7D32' : i.score >= 60 ? '#F57F17' : '#C62828';

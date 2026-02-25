@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getIndicators, AXES } from '../utils/storage';
+import AxisIcon from './AxisIcon';
 import { Search, Sun, Moon, Maximize, X } from 'lucide-react';
 
 export default function Header({ title, subtitle }) {
@@ -39,16 +40,16 @@ export default function Header({ title, subtitle }) {
                             <div className="global-search-results">
                                 {filtered.map(ind => (
                                     <div key={ind.id} className="global-search-item" onClick={handleSelect}>
-                                        <span style={{ fontSize: '18px' }}>{AXES[ind.axis]?.icon || '📊'}</span>
+                                        <AxisIcon name={AXES[ind.axis]?.icon} size={18} color={AXES[ind.axis]?.color} />
                                         <div style={{ flex: 1 }}><div style={{ fontSize: '13px', fontWeight: '600', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ind.name}</div>
-                                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{ind.axisName} • {ind.unit}</div></div>
+                                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{ind.axisName} — {ind.unit}</div></div>
                                     </div>
                                 ))}
                             </div>
                         )}
                     </div>
                     <button className="theme-toggle" onClick={togglePresentation} title="وضع العرض التنفيذي"><Maximize size={16} /></button>
-                    <button className="theme-toggle" onClick={toggleDark} title={isDark ? 'فاتح' : 'داكن'}>{isDark ? <Sun size={16} /> : <Moon size={16} />}</button>
+                    <button className="theme-toggle" onClick={toggleDark} title={isDark ? 'الوضع الفاتح' : 'الوضع الداكن'}>{isDark ? <Sun size={16} /> : <Moon size={16} />}</button>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{dateStr}</span>
                 </div>
             </header>

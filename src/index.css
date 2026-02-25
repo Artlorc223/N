@@ -1045,6 +1045,26 @@ body {
     box-shadow: var(--shadow-md);
 }
 
+/* أيقونة المحور */
+.axis-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.axis-card {
+    transition: var(--transition);
+}
+
+.axis-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
 /* بطاقات KPI */
 .kpi-strip {
     display: grid;

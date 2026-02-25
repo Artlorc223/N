@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import Header from '../components/Header';
+import AxisIcon from '../components/AxisIcon';
 import { calculateAllAxesScores, calculateDetailedIndicators } from '../utils/calculator';
 import { getAvailablePeriods, getArabicMonth, AXES } from '../utils/storage';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, PieChart, Pie, Cell } from 'recharts';
-
-const COLORS = ['#2E7D32', '#1565C0', '#E65100', '#6A1B9A', '#00838F', '#AD1457', '#4E342E', '#FF6F00'];
 
 export default function IndicatorsAnalysisPage() {
     const [period, setPeriod] = useState('');
@@ -14,7 +13,6 @@ export default function IndicatorsAnalysisPage() {
 
     const axes = useMemo(() => period ? calculateAllAxesScores(period) : {}, [period]);
     const detailed = useMemo(() => period ? calculateDetailedIndicators(period) : [], [period]);
-
     const filtered = axisFilter === 'all' ? detailed : detailed.filter(i => i.axis === axisFilter);
 
     const barData = Object.entries(axes).map(([k, a]) => ({ name: a.name.substring(0, 15), score: a.score || 0, fill: a.color }));
@@ -23,7 +21,7 @@ export default function IndicatorsAnalysisPage() {
         { name: 'مستقر', value: detailed.filter(i => i.status.level === 'stable').length, color: '#2E7D32' },
         { name: 'مراقبة', value: detailed.filter(i => i.status.level === 'warning').length, color: '#F57F17' },
         { name: 'حرج', value: detailed.filter(i => i.status.level === 'critical').length, color: '#C62828' },
-        { name: 'فارغ', value: detailed.filter(i => i.status.level === 'neutral').length, color: '#9E9E9E' },
+        { name: 'بدون بيانات', value: detailed.filter(i => i.status.level === 'neutral').length, color: '#9E9E9E' },
     ].filter(d => d.value > 0);
 
     if (!period) return null;
@@ -35,9 +33,9 @@ export default function IndicatorsAnalysisPage() {
                 <div className="page-header">
                     <div><h2 className="page-title">تحليل المؤشرات</h2><p className="page-subtitle">{getArabicMonth(period)}</p></div>
                     <div style={{ display: 'flex', gap: '12px' }}>
-                        <select className="form-select" value={axisFilter} onChange={e => setAxisFilter(e.target.value)} style={{ width: '200px' }}>
+                        <select className="form-select" value={axisFilter} onChange={e => setAxisFilter(e.target.value)} style={{ width: '220px' }}>
                             <option value="all">جميع المحاور</option>
-                            {Object.entries(AXES).map(([k, a]) => <option key={k} value={k}>{a.icon} {a.name}</option>)}
+                            {Object.entries(AXES).map(([k, a]) => <option key={k} value={k}>{a.name}</option>)}
                         </select>
                         <select className="form-select" value={period} onChange={e => setPeriod(e.target.value)} style={{ width: '200px' }}>
                             {periods.map(p => <option key={p} value={p}>{getArabicMonth(p)}</option>)}

@@ -6,14 +6,14 @@ export const STORAGE_KEYS = {
 };
 
 export const AXES = {
-    operations: { id: 'operations', name: 'تقديم الرعاية الصحية', color: '#2E7D32', icon: '🏥' },
-    staff: { id: 'staff', name: 'الموارد البشرية', color: '#1565C0', icon: '👥' },
-    finance: { id: 'finance', name: 'المالية', color: '#E65100', icon: '💰' },
-    digital: { id: 'digital', name: 'التقنية والتحول الرقمي', color: '#6A1B9A', icon: '💻' },
-    ccm: { id: 'ccm', name: 'إدارة التغيير', color: '#00838F', icon: '🔄' },
-    quality: { id: 'quality', name: 'الجودة والتميز المؤسسي', color: '#AD1457', icon: '⭐' },
-    supply: { id: 'supply', name: 'سلسلة الإمداد', color: '#4E342E', icon: '📦' },
-    training: { id: 'training', name: 'التدريب والشؤون الأكاديمية', color: '#FF6F00', icon: '🎓' },
+    operations: { id: 'operations', name: 'تقديم الرعاية الصحية', color: '#2E7D32', icon: 'Heart' },
+    staff: { id: 'staff', name: 'الموارد البشرية', color: '#1565C0', icon: 'Users' },
+    finance: { id: 'finance', name: 'المالية', color: '#E65100', icon: 'Banknote' },
+    digital: { id: 'digital', name: 'التقنية والتحول الرقمي', color: '#6A1B9A', icon: 'Monitor' },
+    ccm: { id: 'ccm', name: 'إدارة التغيير', color: '#00838F', icon: 'RefreshCw' },
+    quality: { id: 'quality', name: 'الجودة والتميز المؤسسي', color: '#AD1457', icon: 'Award' },
+    supply: { id: 'supply', name: 'سلسلة الإمداد', color: '#4E342E', icon: 'Package' },
+    training: { id: 'training', name: 'التدريب والشؤون الأكاديمية', color: '#FF6F00', icon: 'GraduationCap' },
 };
 
 const DEFAULT_USERS = [
